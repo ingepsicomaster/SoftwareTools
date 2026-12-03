@@ -1,0 +1,10 @@
+[
+  {"id": 101, "customer": {"name": "Ana Silva", "email": "ana@example.com"}, "status": "Open", "priority": "high", "tags": ["billing", "refund"]},
+  {"id": 102, "customer": {"name": "Ben Lee", "email": "ben@example.com"}, "status": "open", "priority": "low", "tags": []},
+  {"id": 103, "customer": {"name": "Ana Silva", "email": "ana@example.com"}, "status": "OPEN", "priority": "medium", "tags": ["login"]},
+  {"id": 104, "customer": {"name": "Cara Diaz", "email": "cara@example.com"}, "status": "closed", "priority": null, "tags": ["login", "bug"]},
+  {"id": 105, "customer": {"name": "Ben Lee", "email": "ben@example.com"}, "status": "Open", "priority": "high", "tags": ["billing"]},
+  {"id": 106, "status": "open", "priority": "low", "tags": ["bug"]},
+  {"id": 107, "customer": {"name": "Dev Patel", "email": "dev@example.com"}, "status": "Pending", "priority": "high", "tags": ["billing", "bug"]},
+  {"id": 108, "customer": {"name": "Ana Silva", "email": "ana@example.com"}, "status": "Closed", "priority": "medium", "tags": ["login"]}
+]
