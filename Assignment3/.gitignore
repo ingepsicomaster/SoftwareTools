@@ -1,1 +1,14 @@
+### secrets and local environment
 .env
+.venv/
+
+### data files are read from S3 and never committed
+data/
+
+### python and jupyter caches
+__pycache__/
+.ipynb_checkpoints/
+
+### mlflow local tracking store
+mlruns/
+mlartifacts/
