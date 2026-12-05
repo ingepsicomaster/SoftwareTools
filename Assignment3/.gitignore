@@ -12,3 +12,4 @@ __pycache__/
 ### mlflow local tracking store
 mlruns/
 mlartifacts/
+mlflow.db
