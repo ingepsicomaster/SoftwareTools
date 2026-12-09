@@ -1,0 +1,113 @@
+### step 1: setup
+$ git --version
+git version 2.56.1.windows.2
+
+$ git config user.name
+ingepsicomaster
+
+### step 2: first file and first commit (the repo already exists, so no git init)
+$ echo "print('Hello AI/ML World!')" > app.py
+
+$ git add app.py
+warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
+
+$ git commit -m 'Initial commit: added app.py' -m 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'
+[main 818d64c] Initial commit: added app.py
+ 1 file changed, 1 insertion(+)
+ create mode 100644 w1/my-first-git-project/app.py
+
+### step 3: versioning and history
+$ echo "print('Adding new feature')" >> app.py
+
+$ git add app.py
+warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
+
+$ git commit -m 'Added new feature' -m 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'
+[main 1cafd03] Added new feature
+ 1 file changed, 1 insertion(+)
+
+$ git log --oneline -3
+1cafd03 Added new feature
+818d64c Initial commit: added app.py
+b15cd34 sdlc principles: pandas code refactored into functions
+
+### step 4: branching and merging
+$ git checkout -b feature-branch
+Switched to a new branch 'feature-branch'
+
+$ echo "print('Feature branch code')" >> app.py
+
+$ git add app.py
+warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
+
+$ git commit -m 'Feature branch changes' -m 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'
+[feature-branch db74147] Feature branch changes
+ 1 file changed, 1 insertion(+)
+
+$ git checkout main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 4 commits.
+  (use "git push" to publish your local commits)
+
+$ git merge feature-branch
+Updating 1cafd03..db74147
+Fast-forward
+ w1/my-first-git-project/app.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+$ cat app.py
+print('Hello AI/ML World!')
+print('Adding new feature')
+print('Feature branch code')
+
+$ python app.py
+Hello AI/ML World!
+Adding new feature
+Feature branch code
+
+$ git log --oneline --graph -5
+* db74147 Feature branch changes
+* 1cafd03 Added new feature
+* 818d64c Initial commit: added app.py
+* b15cd34 sdlc principles: pandas code refactored into functions
+* 578bd6c organizing week folders and class materials
+
+### step 5: remote collaboration (the repo is already linked to github, the push is done at the end)
+$ git remote -v
+origin	https://github.com/ingepsicomaster/SoftwareTools.git (fetch)
+origin	https://github.com/ingepsicomaster/SoftwareTools.git (push)
+
+$ git branch -a
+  feature-branch
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main
+
+### step 6: github issue
+$ gh issue create --title 'Add README.md' --body 'The w1 git exercise project needs a README file.'
+https://github.com/ingepsicomaster/SoftwareTools/issues/1
+
+$ echo '# My First Git Project' > README.md
+
+$ git add README.md
+warning: in the working copy of 'w1/my-first-git-project/README.md', LF will be replaced by CRLF the next time Git touches it
+
+$ git commit -m 'Added README, closes #1' -m 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'
+[main 554e1b6] Added README, closes #1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 w1/my-first-git-project/README.md
+
+$ gh issue close 1 --comment 'README.md added in commit 554e1b6'
+✓ Closed issue ingepsicomaster/SoftwareTools#1 (Add README.md)
+
+$ gh issue view 1 --json number,title,state -q '"#"+(.number|tostring)+" "+.title+" -> "+.state'
+#1 Add README.md: CLOSED
+
+$ git log --oneline --graph -6
+* 554e1b6 Added README, closes #1
+* db74147 Feature branch changes
+* 1cafd03 Added new feature
+* 818d64c Initial commit: added app.py
+* b15cd34 sdlc principles: pandas code refactored into functions
+* 578bd6c organizing week folders and class materials
+
