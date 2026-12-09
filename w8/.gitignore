@@ -1,0 +1,6 @@
+### mlflow artifacts and files made by the runs
+mlruns/
+mlops_assignment/mlflow.db
+mlops_assignment/models/
+mlops_assignment/reports/
+__pycache__/
