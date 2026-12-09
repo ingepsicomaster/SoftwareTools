@@ -1,0 +1,24 @@
+### step 1: ec2 instance - could not run, the iam user has no ec2 permissions
+$ aws ec2 describe-instances
+
+aws: [ERROR]: An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation: You are not authorized to perform this operation. User: <iam-user> is not authorized to perform: ec2:DescribeInstances because no identity-based policy allows the ec2:DescribeInstances action
+
+### step 2: upload iris.csv to s3
+$ aws s3 cp iris.csv s3://$BUCKET/w7/iris.csv
+Completed 4.6 KiB/4.6 KiB (25.5 KiB/s) with 1 file(s) remainingupload: .\iris.csv to s3://<bucket>/w7/iris.csv
+
+### step 3 and 4: train the model (on this laptop, not on ec2) and store it in s3
+$ python train_model.py
+data from s3: (150, 5)
+test accuracy: 0.9
+Model trained and uploaded to S3, key: w7/rf_model.pkl
+
+### step 5: verify that rf_model.pkl is in s3
+$ aws s3 ls s3://$BUCKET/w7/
+2026-12-09 18:49:28       4759 iris.csv
+2026-12-09 18:49:31     168177 rf_model.pkl
+
+$ check the model from s3
+RandomForestClassifier 100 trees, classes: ['Iris-setosa', 'Iris-versicolor', 'Iris-virginica']
+['Iris-setosa']
+
