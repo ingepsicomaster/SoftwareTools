@@ -1,4 +1,4 @@
-### step 1: messy code before the principles
+### messy code before the principles
 ### everything is in one block, no functions and no error handling
 import random
 
@@ -25,7 +25,7 @@ print("Max:",max_num)
 ### it breaks with an empty list and there are no comments
 
 
-### step 2: same code with the principles
+### same code using the principles
 from typing import List
 
 
@@ -55,7 +55,7 @@ def find_max(numbers:List[int])->int:
 ### reliability, we check for empty lists
 
 
-### classroom activity step 1: messy pandas code
+### classroom activity, the messy pandas code
 import pandas as pd
 
 df=pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv")
@@ -75,7 +75,7 @@ print(df[df['species']=='setosa'].head())
 ### no comments for the team
 
 
-### classroom activity step 2: refactored pandas code
+### classroom activity, my refactored pandas code
 IRIS_URL="https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv"
 
 
@@ -132,7 +132,7 @@ if __name__=="__main__":
     iris_report()
 
 ### what we get now:
-### each step is a function, so it is modular and easy to test
+### each task is a function, so it is modular and easy to test
 ### the functions work with any csv and any column name
 ### we have error messages when the file or a column is wrong
 ### the comments help other people in the team
