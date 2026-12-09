@@ -1,0 +1,49 @@
+### ci pipeline for the w8 mlops project
+### it runs only when something changes inside w8
+name: w8 ML CI Pipeline
+
+on:
+  push:
+    paths:
+      - "w8/**"
+      - ".github/workflows/w8-ci.yml"
+  pull_request:
+    paths:
+      - "w8/**"
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: w8/mlops_assignment
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: w8/mlops_assignment/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Train Model
+        run: python src/train_model.py
+
+      - name: Evaluate Model
+        run: python src/evaluate_model.py
+
+      - name: Drift Check
+        run: python src/drift_check.py
+
+      ### keep the reports to see them in the actions page
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w8-reports
+          path: w8/mlops_assignment/reports/
