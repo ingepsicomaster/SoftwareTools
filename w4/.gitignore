@@ -1,0 +1,6 @@
+### data files are big, do not upload them
+*.csv
+*.csv.gz
+*.parquet
+spark-warehouse/
+metastore_db/
