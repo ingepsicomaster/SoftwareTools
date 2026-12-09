@@ -1,3 +1,5 @@
+### class version of the ci file, for a repo where the project is in the root folder
+### in this repo the real workflow is .github/workflows/w8-ci.yml
 name: ML CI Pipeline
 on: [push]
 
@@ -5,12 +7,16 @@ jobs:
   train:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Train Model
         run: python src/train_model.py
+      - name: Evaluate Model
+        run: python src/evaluate_model.py
+      - name: Drift Check
+        run: python src/drift_check.py
