@@ -1,36 +1,36 @@
-"""
-Create Slack Webhook
+### how to make the slack webhook:
+### go to the slack workspace and install the incoming webhooks app
+### create a new webhook for the #mlalerts channel
+### copy the url and save it in the .env file as SLACK_URL
 
-- Go to your Slack workspace.
-- Install the app → Incoming Webhooks
-- Create a new webhook, choose a channel (#mlalerts).
-- Copy the Webhook URL (you’ll need this in code).
-"""
-
-# Reference Code
-
+import os
+import time
 import requests
 from dotenv import load_dotenv
-import time
-import os
 
+### read the webhook url from the .env file
 load_dotenv()
-# Replace with your actual webhook URL
+WEBHOOK_URL=os.getenv('SLACK_URL')
+
+if not WEBHOOK_URL:
+    raise SystemExit("SLACK_URL is missing in the .env file")
 
 
-WEBHOOK_URL = os.getenv('SLACK_URL')
-
-
+### send one message to the channel
 def send_slack_message(message):
-    payload = {"text": message}
-    requests.post(WEBHOOK_URL, json=payload)
+    payload={"text":message}
+    r=requests.post(WEBHOOK_URL,json=payload,timeout=10)
+    if r.status_code!=200:
+        print("slack error:",r.status_code,r.text)
+    return r.status_code
 
 
-# Example: Simulate training alerts
-for epoch in range(1, 6):
-    accuracy = 0.7 + epoch * 0.05
-    msg = f"Training Update - Epoch {epoch}: Accuracy = {accuracy:.2f}"
-    send_slack_message(msg)
-    time.sleep(2)  # simulate processing time
+### fake training, one alert for each epoch
+for epoch in range(1,6):
+    accuracy=0.7+epoch*0.05
+    msg=f"Training Update - Epoch {epoch}: Accuracy = {accuracy:.2f}"
+    print(msg,"| status:",send_slack_message(msg))
+    time.sleep(2)
 
-send_slack_message("✅ Training Completed!")
+### last message when the training is done
+print("Training Completed | status:",send_slack_message("Training Completed!"))
