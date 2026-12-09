@@ -12,7 +12,7 @@ $ git add app.py
 warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
 
 $ git commit -m 'Initial commit: added app.py'
-[main 818d64c] Initial commit: added app.py
+[main c273186] Initial commit: added app.py
  1 file changed, 1 insertion(+)
  create mode 100644 w1/my-first-git-project/app.py
 
@@ -23,13 +23,13 @@ $ git add app.py
 warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
 
 $ git commit -m 'Added new feature'
-[main 1cafd03] Added new feature
+[main 9e91724] Added new feature
  1 file changed, 1 insertion(+)
 
 $ git log --oneline -3
-1cafd03 Added new feature
-818d64c Initial commit: added app.py
-b15cd34 sdlc principles: pandas code refactored into functions
+9e91724 Added new feature
+c273186 Initial commit: added app.py
+5e1c203 sdlc principles: pandas code refactored into functions
 
 ### branching and merging
 $ git checkout -b feature-branch
@@ -41,7 +41,7 @@ $ git add app.py
 warning: in the working copy of 'w1/my-first-git-project/app.py', LF will be replaced by CRLF the next time Git touches it
 
 $ git commit -m 'Feature branch changes'
-[feature-branch db74147] Feature branch changes
+[feature-branch 6f0a060] Feature branch changes
  1 file changed, 1 insertion(+)
 
 $ git checkout main
@@ -50,7 +50,7 @@ Your branch is ahead of 'origin/main' by 4 commits.
   (use "git push" to publish your local commits)
 
 $ git merge feature-branch
-Updating 1cafd03..db74147
+Updating 9e91724..6f0a060
 Fast-forward
  w1/my-first-git-project/app.py | 1 +
  1 file changed, 1 insertion(+)
@@ -66,11 +66,11 @@ Adding new feature
 Feature branch code
 
 $ git log --oneline --graph -5
-* db74147 Feature branch changes
-* 1cafd03 Added new feature
-* 818d64c Initial commit: added app.py
-* b15cd34 sdlc principles: pandas code refactored into functions
-* 578bd6c organizing week folders and class materials
+* 6f0a060 Feature branch changes
+* 9e91724 Added new feature
+* c273186 Initial commit: added app.py
+* 5e1c203 sdlc principles: pandas code refactored into functions
+* 9ca162d organizing week folders and class materials
 
 ### remote collaboration (the repo is already linked to github, i do the push at the end)
 $ git remote -v
@@ -93,21 +93,21 @@ $ git add README.md
 warning: in the working copy of 'w1/my-first-git-project/README.md', LF will be replaced by CRLF the next time Git touches it
 
 $ git commit -m 'Added README, closes #1'
-[main 554e1b6] Added README, closes #1
+[main 3bacf33] Added README, closes #1
  1 file changed, 1 insertion(+)
  create mode 100644 w1/my-first-git-project/README.md
 
-$ gh issue close 1 --comment 'README.md added in commit 554e1b6'
+$ gh issue close 1 --comment 'README.md added in commit 3bacf33'
 ✓ Closed issue ingepsicomaster/SoftwareTools#1 (Add README.md)
 
 $ gh issue view 1 --json number,title,state -q '"#"+(.number|tostring)+" "+.title+" -> "+.state'
 #1 Add README.md: CLOSED
 
 $ git log --oneline --graph -6
-* 554e1b6 Added README, closes #1
-* db74147 Feature branch changes
-* 1cafd03 Added new feature
-* 818d64c Initial commit: added app.py
-* b15cd34 sdlc principles: pandas code refactored into functions
-* 578bd6c organizing week folders and class materials
+* 3bacf33 Added README, closes #1
+* 6f0a060 Feature branch changes
+* 9e91724 Added new feature
+* c273186 Initial commit: added app.py
+* 5e1c203 sdlc principles: pandas code refactored into functions
+* 9ca162d organizing week folders and class materials
 
