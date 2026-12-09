@@ -1,118 +1,138 @@
-## Step 1: Raw / Messy Code (Before Principles)
-
-# Messy code – not modular, not reusable, hard to maintain
+### step 1: messy code before the principles
+### everything is in one block, no functions and no error handling
 import random
 
-numbers = [random.randint(1, 100) for _ in range(10)]
-print("Generated numbers:", numbers)
+numbers=[random.randint(1,100) for _ in range(10)]
+print("Generated numbers:",numbers)
 
-# Calculate average
-total = 0
+### calculate the average with a loop
+total=0
 for n in numbers:
-    total += n
-average = total / len(numbers)
-print("Average:", average)
+    total+=n
+average=total/len(numbers)
+print("Average:",average)
 
-# Find max
-max_num = numbers[0]
+### find the max with a loop
+max_num=numbers[0]
 for n in numbers:
-    if n > max_num:
-        max_num = n
-print("Max:", max_num)
+    if n>max_num:
+        max_num=n
+print("Max:",max_num)
+
+### problems of this code:
+### no functions, so the logic can not be used again
+### hard to add new things like min or median
+### it breaks with an empty list and there are no comments
 
 
-"""
-🔴 Problems:
-
-No functions (not modular).
-
-Can’t reuse logic elsewhere.
-
-Hard to extend (e.g., adding min/median).
-
-Not scalable (works only for small lists).
-
-No error handling (reliability issue).
-
-No comments/documentation.
-"""
-
-## Step 2: Refactored Code (With Principles)
-
-import random
+### step 2: same code with the principles
 from typing import List
 
-def generate_numbers(count: int, lower: int = 1, upper: int = 100) -> List[int]:
-    """Generate a list of random integers."""
-    return [random.randint(lower, upper) for _ in range(count)]
 
-def calculate_average(numbers: List[int]) -> float:
-    """Return the average of a list of numbers."""
+### make a list of random numbers
+def generate_numbers(count:int,lower:int=1,upper:int=100)->List[int]:
+    return [random.randint(lower,upper) for _ in range(count)]
+
+
+### average of the list, empty list is not allowed
+def calculate_average(numbers:List[int])->float:
     if not numbers:
         raise ValueError("List of numbers cannot be empty")
-    return sum(numbers) / len(numbers)
+    return sum(numbers)/len(numbers)
 
-def find_max(numbers: List[int]) -> int:
-    """Return the maximum number from a list."""
+
+### biggest number of the list
+def find_max(numbers:List[int])->int:
     if not numbers:
         raise ValueError("List of numbers cannot be empty")
     return max(numbers)
 
-if __name__ == "__main__":
-    # Example workflow (can be reused in other projects)
-    nums = generate_numbers(10)
-    print("Generated numbers:", nums)
-    print("Average:", calculate_average(nums))
-    print("Max:", find_max(nums))
 
-"""
-✅ Improvements:
+### what we get now:
+### modularity, each task has its own function
+### reusability, the functions work in other projects
+### maintainability, it is easy to add min or median later
+### reliability, we check for empty lists
 
-Modularity: Code broken into functions.
 
-Reusability: Functions can be used in any project.
-
-Maintainability: Easy to add min/median later.
-
-Scalability: Can handle larger datasets (just change count).
-
-Reliability & Quality: Error handling included.
-
-Security & Trust: Checks against empty input.
-
-Collaboration: Docstrings/comments make it understandable for teams.
-"""
-
-### Classroom Activity 
-
-## Step 1: Raw / Messy Pandas Code
-
+### classroom activity step 1: messy pandas code
 import pandas as pd
 
-# Load CSV
-df = pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv")
+df=pd.read_csv("https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv")
 
-# Print average sepal length
-avg = df['sepal_length'].mean()
-print("Average sepal length:", avg)
+avg=df['sepal_length'].mean()
+print("Average sepal length:",avg)
 
-# Print max petal width
-mx = df['petal_width'].max()
-print("Max petal width:", mx)
+mx=df['petal_width'].max()
+print("Max petal width:",mx)
 
-# Filter rows where species is setosa
-print(df[df['species'] == 'setosa'].head())
+print(df[df['species']=='setosa'].head())
 
-"""
-🔴 Problems:
+### problems of this code:
+### all the logic is in one block
+### we can not use it with other datasets
+### it breaks if a column name changes
+### no comments for the team
 
-All logic in one block → not modular.
 
-Hard to reuse functions for other datasets.
+### classroom activity step 2: refactored pandas code
+IRIS_URL="https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv"
 
-No error handling → breaks if column names change.
 
-Not scalable (imagine working on multiple CSVs).
+### read any csv file and stop if it is empty
+def load_data(path:str)->pd.DataFrame:
+    try:
+        data=pd.read_csv(path)
+    except Exception as e:
+        raise RuntimeError(f"Could not read the file: {e}")
+    if data.empty:
+        raise ValueError("The file has no rows")
+    return data
 
-No documentation → not good for collaboration.
-""
+
+### check that the column is in the table
+def check_column(data:pd.DataFrame,column:str)->None:
+    if column not in data.columns:
+        raise KeyError(f"Column '{column}' not found, columns are: {list(data.columns)}")
+
+
+### average of one column
+def column_average(data:pd.DataFrame,column:str)->float:
+    check_column(data,column)
+    return data[column].mean()
+
+
+### max value of one column
+def column_max(data:pd.DataFrame,column:str)->float:
+    check_column(data,column)
+    return data[column].max()
+
+
+### rows where a column has a value
+def filter_rows(data:pd.DataFrame,column:str,value)->pd.DataFrame:
+    check_column(data,column)
+    return data[data[column]==value]
+
+
+### small report with the three results
+def iris_report(path:str=IRIS_URL)->None:
+    data=load_data(path)
+    print("Average sepal length:",round(column_average(data,"sepal_length"),3))
+    print("Max petal width:",column_max(data,"petal_width"))
+    print(filter_rows(data,"species","setosa").head())
+
+
+### run the clean version only when we call this file
+if __name__=="__main__":
+    nums=generate_numbers(10)
+    print("Generated numbers:",nums)
+    print("Average:",calculate_average(nums))
+    print("Max:",find_max(nums))
+    print("-"*40)
+    iris_report()
+
+### what we get now:
+### each step is a function, so it is modular and easy to test
+### the functions work with any csv and any column name
+### we have error messages when the file or a column is wrong
+### the comments help other people in the team
