@@ -1,5 +1,6 @@
 import io
 import os
+import socket
 import boto3
 import joblib
 import pandas as pd
@@ -14,6 +15,9 @@ bucket=os.getenv("BUCKET","mlops-lambton-bucket")
 prefix=os.getenv("PREFIX","")
 key=prefix+"iris.csv"
 model_key=prefix+"rf_model.pkl"
+
+### machine where the script runs
+print("running on:",socket.gethostname())
 
 ### read the csv file from s3
 s3=boto3.client('s3')
