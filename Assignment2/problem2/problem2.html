@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>c0966684 - Problem 2</title>
+<style>
+  @page { size: Letter; margin: 0.45in 0.5in; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 9.6pt; line-height: 1.32; color: #111; margin: 0; }
+  h1 { font-size: 14pt; margin: 0 0 2px 0; }
+  .sub { color: #555; font-size: 9pt; margin-bottom: 6px; }
+  h2 { font-size: 11pt; margin: 9px 0 4px 0; border-bottom: 1.5px solid #2c6fbb; padding-bottom: 1px; color: #1d4f8a; }
+  h3 { font-size: 10pt; margin: 6px 0 2px 0; }
+  ol, ul { margin: 2px 0 4px 0; padding-left: 18px; }
+  li { margin-bottom: 1.5px; }
+  .diagram svg { width: 100%; height: auto; }
+  .two { display: flex; gap: 16px; }
+  .two > div { flex: 1; }
+  .qa p { margin: 0 0 4px 0; }
+  .q { font-weight: bold; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Problem 2: AI Knowledge Assistant (RAG) - System Design</h1>
+<div class="sub">AML 3303 - Assignment 2 &nbsp;|&nbsp; Student ID: c0966684</div>
+
+<h2>1. System architecture</h2>
+<div class="diagram">{{DIAGRAM}}</div>
+
+<h2>2. Data flow</h2>
+<div class="two">
+<div>
+<h3>Documents (ingestion pipeline)</h3>
+<ol>
+  <li>Document owners keep files in SharePoint/OneDrive (PDF, Word, Excel) and in Confluence (KB articles).</li>
+  <li>A <b>sync job</b> runs every hour, and webhooks send changes right away. It compares the file hash with the <b>document registry</b> to know if a file is new, updated or deleted.</li>
+  <li>The original file is copied to <b>S3</b> (versioning on) and one message goes to the <b>queue</b>.</li>
+  <li><b>Extraction workers</b> take the message and use the right tool for the format, then the text is <b>cleaned</b> (headers, footers, spaces, personal data).</li>
+  <li>The text is split in <b>chunks</b> of about 500 tokens with 50 tokens of overlap, following the headings.</li>
+  <li>Each chunk gets an <b>embedding</b> and is saved (upsert) in the <b>vector DB</b> with its metadata. The registry marks the version as "indexed".</li>
+</ol>
+</div>
+<div>
+<h3>Questions (RAG pipeline)</h3>
+<ol>
+  <li>The employee asks in the web chat or the Teams bot. The <b>API gateway</b> checks the SSO login.</li>
+  <li>The <b>query service</b> turns the question into an embedding with the same model used for the chunks.</li>
+  <li>The <b>vector search</b> returns the top 5 chunks, only from documents the user is allowed to see, and only if the score is above a threshold (plus a keyword search for codes and product names).</li>
+  <li>The <b>prompt builder</b> sends the rules, the chunks and the question to the <b>LLM</b>.</li>
+  <li>The <b>answer check</b> makes sure the answer cites chunks that were in the context.</li>
+  <li>The employee gets the answer with the source links (document, page). Logs and thumbs up/down go to monitoring.</li>
+</ol>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<h2>3. Technical decisions (Part C)</h2>
+<div class="qa">
+<p><span class="q">Where would you store the original documents?</span> In an S3 bucket with versioning, as the single source of truth. The pipeline never edits these files, so we can always re-process them (for example with a new chunk size or a new embedding model). The registry in Postgres keeps the state of each document: id, version, hash, owner, access groups and status.</p>
+<p><span class="q">How would you process different document formats?</span> One extractor per format behind the same interface: PDF with pdfplumber, and OCR (Tesseract or Textract) when the page is a scan; Word with python-docx (headings kept as section titles); Excel with pandas, where each row becomes a sentence like "column: value", with the sheet name; KB articles from HTML to plain text. All of them return the same structure: text + title + page/section, so the rest of the pipeline is the same.</p>
+<p><span class="q">Why do we need chunking and embeddings?</span> A full document is too long for the LLM context and it mixes many topics. Small chunks let the search return only the part that answers the question. Embeddings turn text into vectors of meaning, so "I can't log in" finds the chunk "troubleshooting login issues" even if the words are different. Without them we only have keyword search.</p>
+<p><span class="q">What information would you store in the vector database?</span> The chunk id, the embedding, the chunk text and metadata: doc_id, title, source system, link to the file, page or section, document version, last updated date, owner, access groups and the embedding model version. The metadata is used to filter by access, to show the sources and to delete old versions.</p>
+<p><span class="q">How would you handle document updates?</span> The sync job compares the hash. <b>New</b>: process and insert. <b>Updated</b>: process the new version, insert the new chunks, and only then delete the chunks of the old version (no moment without an answer). <b>Deleted</b>: delete all the chunks of that doc_id and mark it as deleted in the registry. A weekly full check compares the registry with the sources to catch missed events.</p>
+<p><span class="q">How would you prevent hallucinations?</span> The prompt says to answer only with the given context and to cite the source of each claim. Temperature 0. A score threshold so weak chunks are not sent. The answer check rejects answers without sources or with sources that were not in the context. Users can give thumbs down, and we review those answers every week.</p>
+<p><span class="q">What happens when no relevant information is found?</span> If no chunk passes the threshold, the LLM is not called. The assistant says "I could not find this in the company documents", shows the owner team or a link to open a help desk ticket, and the question is logged as a gap, so the owners know which document is missing.</p>
+</div>
+
+<h2>4. Reliability (Part D)</h2>
+<div class="qa">
+<p><span class="q">If document processing fails:</span> the queue retries 3 times with backoff. After that the message goes to the dead-letter queue and the file to a quarantine folder with the error. The registry marks it as "failed", the old version stays in the vector DB, and an alert is sent. One bad file never stops the others.</p>
+<p><span class="q">If the embedding API is unavailable:</span> ingestion messages stay in the queue and are processed when it comes back (nothing is lost). For questions, the system falls back to keyword search and shows a short message that answers may be less precise. A circuit breaker stops calling the API for a few minutes after many errors.</p>
+<p><span class="q">If the LLM is unavailable:</span> retry once, then switch to a second model or region if we have one. If not, return the top 3 source chunks with their links ("here are the documents that may help") instead of an answer, so the employee is not blocked.</p>
+<p><span class="q">How would you monitor the pipeline?</span> Each run writes a log row (files in, indexed, failed, time). A dashboard shows queue size, dead-letter count, embedding and LLM errors and latency, cost per day, % of questions with "no answer", and thumbs up/down rate. Alerts go to Slack when the dead-letter queue is not empty, when errors are above 5%, or when a source was not synced for 24 hours.</p>
+</div>
+
+<h2>5. Assumptions</h2>
+<ol>
+  <li>The company already uses Microsoft 365 (SharePoint/OneDrive, Teams, SSO) and one cloud (I used AWS names); there are hundreds, not millions, of documents, mostly in English.</li>
+  <li>The embedding model and the LLM are managed APIs approved by the company, so internal data can be sent to them; personal data is masked before.</li>
+  <li>Each document has an owner and access groups, and an employee must only get answers from documents they are allowed to open.</li>
+</ol>
+
+</body>
+</html>
