@@ -22,3 +22,33 @@ $ check the model from s3
 RandomForestClassifier 100 trees, classes: ['Iris-setosa', 'Iris-versicolor', 'Iris-virginica']
 ['Iris-setosa']
 
+### second run, now on a real ec2 instance
+### instance mlops-w7 (i-039fd6b8eb2d19ff3), ubuntu 24.04, t3.micro, ca-central-1
+### iam role ec2-s3-w7-role with s3 access, connected with ec2 instance connect
+
+$ sudo apt update -qq && sudo apt install -y -qq python3-pip python3-venv
+$ python3 -m venv venv && source venv/bin/activate
+$ pip install -q pandas scikit-learn boto3 joblib python-dotenv
+$ python3 --version && pip list | grep -iE 'pandas|scikit|boto3|joblib'
+Python 3.12.3
+boto3          1.44.22
+joblib         1.6.0
+pandas         3.1.2
+scikit-learn   1.10.0
+
+$ python train_model.py
+running on: ip-172-31-4-179
+data from s3: (150, 5)
+test accuracy: 0.9
+Model trained and uploaded to S3, key: w7/rf_model.pkl
+
+$ list the w7 folder of the bucket from the instance
+2026-12-09 23:49:46+00:00 4759 w7/iris.csv
+2026-12-10 00:10:08+00:00 223697 w7/rf_model.pkl
+
+$ instance id from the metadata service
+i-039fd6b8eb2d19ff3
+
+### clean up
+### instance terminated from the ec2 console
+### iam role ec2-s3-w7-role deleted, iris.csv and rf_model.pkl stay in s3
