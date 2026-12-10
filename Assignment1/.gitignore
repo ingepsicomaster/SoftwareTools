@@ -1,4 +1,6 @@
+### secrets and local environments
 .env
-.env.example
-my_assignment_1
-/my_assignment_1
+!.env.example
+my_assignment_1/
+.venv/
+.ipynb_checkpoints/
