@@ -66,6 +66,7 @@ python src/drift_check.py --simulate
 - `../screenshots/mlflow_experiment_runs.png`: runs of the experiment
 - `../screenshots/mlflow_run_detail.png`: metrics, params and logged model of the run
 - `../screenshots/pipeline_steps_terminal.png`: evaluate and drift steps in the terminal
+- `../screenshots/github_actions_ci_passed.png`: the workflow passing on GitHub Actions after the push (all steps green, 53 s)
 
 ## Notes
 
